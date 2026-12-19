@@ -1,91 +1,96 @@
-# 📊 Retail Analytics Platform
+# Retail Analytics Platform
 
-**Turning raw retail transactions into actionable business insights using SQL, Machine Learning, and interactive analytics.**
+End-to-end data science project on the Online Retail II dataset (UK online gift retailer, Dec 2009 - Dec 2011):
+a PostgreSQL (Supabase) data warehouse, an ETL pipeline, demand forecasting, RFM customer segmentation,
+churn prediction, a Streamlit dashboard and a read-only text-to-SQL assistant.
 
-An end-to-end retail analytics solution that transforms raw sales data into a PostgreSQL data warehouse, generates demand forecasts, segments customers, predicts churn risk, and delivers business insights through an interactive Streamlit dashboard with a natural-language SQL assistant.
+Dataset: Chen, D. (2012). *Online Retail II* [Dataset]. UCI Machine Learning Repository.
+https://doi.org/10.24432/C5CG6D. The dataset is shared under the
+[CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/).
 
-[Live Demo](https://your-app.streamlit.app/) · [GitHub Repository](https://github.com/Ameya-t29)
+## Architecture
+```
+Raw dataset -> ETL (pandas) -> PostgreSQL (Supabase)
+                                   |
+        +--------------------------+--------------------------+
+   Forecasting               Segmentation (RFM)             Churn model
+   (baselines, XGBoost)      (K-Means)                      (Logistic, XGBoost)
+        +--------------------------+--------------------------+
+                                   |
+              forecasts / customer_segments / churn_scores tables
+                                   |
+                    Streamlit dashboard + AI assistant (Docker, Render)
+```
 
-![Python](https://img.shields.io/badge/Python-3.11+-blue?style=flat-square)
-![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-336791?style=flat-square)
-![Machine Learning](https://img.shields.io/badge/ML-XGBoost%20%7C%20Scikit--learn-orange?style=flat-square)
-![Dashboard](https://img.shields.io/badge/Dashboard-Streamlit-red?style=flat-square)
+## Features
+- ETL pipeline to clean transactions and load a PostgreSQL warehouse.
+- Weekly demand forecasts compared against seasonal and flat baselines.
+- RFM segmentation with K-Means clustering and churn-risk scoring.
+- Streamlit dashboard for revenue, forecasts, customer segments, and churn.
+- Natural-language questions translated into read-only SQL.
 
----
+## Database
+`customers`, `products`, `invoices`, `invoice_items` (star-style schema with primary/foreign keys and indexes),
+view `daily_sales`, and model output tables `forecasts`, `customer_segments`, `churn_scores`, `churn_metrics`, `churn_drivers`.
 
-## 🚀 Key Features
+## Assistant safety
+The assistant is intended to run with a dedicated read-only database role. It limits result rows and query duration; configure the role using `sql/readonly_role.sql`.
 
-- **Data Engineering:** ETL pipeline using Pandas to clean, transform, and load retail transactions into PostgreSQL.
-- **Demand Forecasting:** Predicts weekly sales for the next 12 weeks using XGBoost and seasonal baselines.
-- **Customer Segmentation:** Uses RFM analysis and K-Means clustering to identify customer groups.
-- **Churn Prediction:** Predicts customer churn risk using Logistic Regression and XGBoost.
-- **Interactive Dashboard:** Visualizes revenue trends, forecasts, customer segments, and churn insights.
-- **AI-Powered SQL Assistant:** Converts natural-language business questions into validated, read-only SQL queries.
+## Key findings (measured)
+- Sales revenue 17.07M; returns about 4% of sales.
+- Sep-Nov generate 38.8% (2010) and 40.2% (2011) of Jan-Nov revenue; Jan-Nov revenue was flat year over year (+0.1%).
+- Top 20% of customers generate 77.2% of sales revenue; the UK accounts for 83.7%.
+- The shop closes around Dec 24 - Jan 3, so December totals are lower.
 
-## 📈 Dataset & Key Insights
+## Segments (K-Means, K=4 chosen by silhouette 0.366)
+| Segment | Customers | % customers | % revenue |
+|---|---|---|---|
+| Champions | 1,191 | 20.4 | 73.5 |
+| At Risk | 1,447 | 24.7 | 16.7 |
+| New / Occasional | 1,260 | 21.5 | 6.2 |
+| Lost / Low Value | 1,954 | 33.4 | 3.6 |
 
-**Dataset:** [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii)
+## Forecasting
+Weekly revenue, time-based split (last 12 weeks held out).
+Results: `reports/forecast_metrics.csv`.
 
-Analyzes two years of UK online retail transactions (December 2009 – December 2011).
-
-| Metric | Value |
-|---|---:|
-| Invoice Lines | 794,163 |
-| Invoices | 43,876 |
-| Customers | 5,875 |
-| Sales Revenue | £17.1M |
-
-**Key Business Findings:**
-- The top 20% of customers contribute **77.2% of total revenue**.
-- The UK accounts for **83.7% of revenue**.
-- September–November contributes approximately **39–40% of January–November revenue**.
-- Sales remained nearly flat between January–November 2010 and 2011.
-
-## 🤖 Machine Learning Models
-
-| Use Case | Techniques |
+| Model | WAPE % |
 |---|---|
-| Demand Forecasting | XGBoost, Seasonal Naive, Moving Average |
-| Customer Segmentation | RFM Analysis, K-Means Clustering |
-| Churn Prediction | Logistic Regression, XGBoost |
+| XGBoost | 17.56 |
+| Seasonal naive (last year) | 19.86 |
+| Flat mean (last 8 weeks) | 40.18 |
 
-Models are evaluated using time-aware validation, WAPE/MAPE for forecasting, and ROC-AUC for churn prediction.
+## Churn
+Cutoff = last data day - 90 days; features use only data before the cutoff; label = no purchase in the following 90 days.
+Results: `reports/churn_metrics.csv`.
 
-## 📊 Interactive Dashboard
+| Model | ROC-AUC | PR-AUC | Churners captured in top 20% |
+|---|---|---|---|
+| Logistic Regression | 0.7987 | 0.8167 | 31.0% |
+| XGBoost | 0.8030 | 0.8205 | 31.7% |
 
-The Streamlit dashboard provides five analytical modules:
+## Run locally
+```
+python -m venv .venv && .venv\Scripts\activate      # Mac/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+copy .env.example .env                               # then fill in Supabase credentials
+python run_pipeline.py                               # or: python run_pipeline.py --skip-load
+streamlit run app/streamlit_app.py
+```
 
-1. **Overview:** Revenue KPIs, sales trends, countries, and product performance.
-2. **Forecast:** Model comparisons and future revenue predictions.
-3. **Customers:** Customer segmentation, spending patterns, and customer-level insights.
-4. **Churn Risk:** Risk scores, customer filtering, and downloadable at-risk customer lists.
-5. **Ask the Data:** Natural-language questions converted into SQL queries.
+## Limitations
+- Public, static data from a single retailer; two years of history give only two seasonal cycles.
+- Churn is trained on one 90-day window (Sep-Dec, peak season), so rates may differ in other periods.
+- Segment names are rule-based labels on K-Means clusters.
+- Prophet was tested but did not run in the Windows environment, so it is not part of the comparison.
 
-### 🔒 SQL Assistant Security
+## Structure
+```
+etl/        clean_data.py, load_data.py
+sql/        schema.sql, views.sql, analytics.sql, checks.sql, readonly_role.sql
+models/     db.py, eda_charts.py, forecast.py, segmentation.py, churn.py
+app/        streamlit_app.py, assistant.py, common.py
+reports/    figures and metrics (generated)
+```
 
-The text-to-SQL assistant follows a read-only execution architecture:
-
-- Schema-only context provided to the LLM.
-- Only validated single `SELECT` queries are permitted.
-- Read-only database transactions.
-- Query timeout and result row limits.
-- Dedicated read-only database credentials.
-
-## 🛠️ Tech Stack
-
-| Category | Technologies |
-|---|---|
-| Language | Python |
-| Data Processing | Pandas, NumPy |
-| Database | PostgreSQL, Supabase |
-| Machine Learning | Scikit-learn, XGBoost |
-| Explainability | SHAP-style feature contributions |
-| Visualization | Plotly |
-| Dashboard | Streamlit |
-| AI Integration | LLM-based Text-to-SQL |
-
----
-
-**Developed by Ameya Tamanekar**
-
-[GitHub](https://github.com/Ameya-t29) · [LinkedIn](https://www.linkedin.com/in/ameya-tamanekar-75b815365)
+Developed by Ameya Tamanekar.

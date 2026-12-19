@@ -1,0 +1,4 @@
+model,MAPE_%,WAPE_%,MAE,RMSE
+XGBoost,16.62,17.56,45909.29,70534.64
+Seasonal naive (last year),19.34,19.86,51913.11,74458.15
+Flat mean (last 8 wks),38.0,40.18,105024.92,117795.68

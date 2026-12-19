@@ -1,0 +1,30 @@
+# Clean, minimal light theme (Linear / Stripe / Vercel style)
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
+
+baseRadius = "10px"
+buttonRadius = "8px"
+borderColor = "#E2E8F0"
+showWidgetBorder = true
+
+greenColor = "#16A34A"
+redColor = "#DC2626"
+greenBackgroundColor = "#DCFCE7"
+redBackgroundColor = "#FEE2E2"
+
+metricValueFontSize = "28px"
+metricValueFontWeight = 700
+
+dataframeBorderColor = "#E2E8F0"
+dataframeHeaderBackgroundColor = "#F8FAFC"
+dataframeHeaderTextColor = "#475569"
+
+chartCategoricalColors = ["#2563EB", "#0EA5E9", "#14B8A6", "#F59E0B", "#8B5CF6", "#EC4899"]
+
+[client]
+toolbarMode = "minimal"
