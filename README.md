@@ -4,7 +4,7 @@
 
 An end-to-end retail analytics solution that transforms raw sales data into a PostgreSQL data warehouse, generates demand forecasts, segments customers, predicts churn risk, and delivers business insights through an interactive Streamlit dashboard with a natural-language SQL assistant.
 
-[Live Demo](https://retail-analytics-mskamt.streamlit.app/ask) · [GitHub Repository](https://github.com/Ameya-t29)
+[Live Demo](https://retail-analytics-mskamt.streamlit.app/ask) · [GitHub Repository](https://github.com/Ameya-t29/retail-analytics)
 
 ![Python](https://img.shields.io/badge/Python-3.11+-blue?style=flat-square)
 ![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-336791?style=flat-square)
